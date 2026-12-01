@@ -1,6 +1,12 @@
 using System.Diagnostics;
+using OrderFlow.Api.Products;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Services ----------
+
+builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
+
 var app = builder.Build();
 
 // ---------- Middleware ----------
@@ -25,5 +31,6 @@ async Task RequestTimingMiddleware(HttpContext context, RequestDelegate next)
 app.Use(RequestTimingMiddleware);     // first, so every request is measured
 
 app.MapGet("/", () => "Hello World!");
+app.MapGet("/products", (IProductCatalog catalog) => catalog.GetAll());
 
 app.Run();
