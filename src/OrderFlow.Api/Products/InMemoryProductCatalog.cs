@@ -9,5 +9,16 @@ public class InMemoryProductCatalog : IProductCatalog
         new Product("BAG-001", "Backpack", 750.00m)
     };
 
-    public IReadOnlyList<Product> GetAll() => _products;
+    private readonly ILogger<InMemoryProductCatalog> _logger;
+
+    public InMemoryProductCatalog(ILogger<InMemoryProductCatalog> logger)
+    {
+        _logger = logger;
+    }
+
+    public IReadOnlyList<Product> GetAll()
+    {
+        _logger.LogInformation("Returning {Count} products", _products.Count);
+        return _products;
+    }
 }
