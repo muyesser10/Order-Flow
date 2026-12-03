@@ -14,6 +14,10 @@ ASP.NET Core step by step. It will grow into an order management API.
 - After every change, explain each file and each new line, including new keywords.
 - Never run git commit or git push. The developer reviews the diff and commits.
 - Never read, print, or ask for secrets (user-secrets, API keys, passwords).
+- Before making a claim about the codebase (order, naming, patterns), read the file first. Do not assume.
+- For claims about .NET APIs or behavior, rely on official Microsoft Learn docs. If unsure, say so.
+- Keep the naming and ordering style of existing files. Do not leave unused usings.
+- At the end of each change, list what was verified and what was not verified.
 
 ## Conventions
 - Everything in this repository is written in English.
