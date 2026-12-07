@@ -39,6 +39,7 @@ app.Use(RequestTimingMiddleware);     // first, so every request is measured
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/products", (IProductCatalog catalog) => catalog.GetAll());
+app.MapGet("/products/{sku}", GetProductBySku);
 app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll());
 app.MapGet("/store", (IOptions<StoreOptions> options) => options.Value);
 
@@ -47,3 +48,16 @@ app.MapGet("/payment/status", (IOptions<PaymentOptions> options) =>
     new PaymentStatus(!string.IsNullOrEmpty(options.Value.ApiKey)));
 
 app.Run();
+
+
+// ---------- Endpoint handlers ----------
+
+static IResult GetProductBySku(string sku, IProductCatalog catalog)
+{
+    var product = catalog.FindBySku(sku);
+
+    if (product is null)
+        return Results.NotFound();
+
+    return Results.Ok(product);
+}

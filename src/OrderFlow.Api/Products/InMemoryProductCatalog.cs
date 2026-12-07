@@ -21,4 +21,9 @@ public class InMemoryProductCatalog : IProductCatalog
         _logger.LogInformation("Returning {Count} products", _products.Count);
         return _products;
     }
+
+    public Product? FindBySku(string sku)
+    {
+        return _products.FirstOrDefault(product => product.Sku == sku);
+    }
 }
