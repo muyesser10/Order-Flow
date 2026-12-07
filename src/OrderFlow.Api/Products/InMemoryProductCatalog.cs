@@ -24,6 +24,7 @@ public class InMemoryProductCatalog : IProductCatalog
 
     public Product? FindBySku(string sku)
     {
-        return _products.FirstOrDefault(product => product.Sku == sku);
+        return _products.FirstOrDefault(product =>
+            string.Equals(product.Sku, sku, StringComparison.OrdinalIgnoreCase));
     }
 }
