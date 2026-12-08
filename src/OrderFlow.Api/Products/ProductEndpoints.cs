@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+
 namespace OrderFlow.Api.Products;
 
 public static class ProductEndpoints
@@ -10,13 +12,13 @@ public static class ProductEndpoints
         products.MapGet("/{sku}", GetProductBySku);
     }
 
-    private static IResult GetProductBySku(string sku, IProductCatalog catalog)
+    private static Results<Ok<Product>, NotFound> GetProductBySku(string sku, IProductCatalog catalog)
     {
         var product = catalog.FindBySku(sku);
 
         if (product is null)
-            return Results.NotFound();
+            return TypedResults.NotFound();
 
-        return Results.Ok(product);
+        return TypedResults.Ok(product);
     }
 }
