@@ -13,6 +13,7 @@ builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
 builder.Services.AddSingleton<ICustomerDirectory, InMemoryCustomerDirectory>();
 builder.Services.Configure<StoreOptions>(builder.Configuration.GetSection("Store"));
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
@@ -33,10 +34,23 @@ async Task RequestTimingMiddleware(HttpContext context, RequestDelegate next)
         stopwatch.ElapsedMilliseconds);
 }
 
+// Client mistakes (bad request body) keep their 4xx code; everything else is our fault: 500.
+static int SelectStatusCode(Exception exception)
+{
+    if (exception is BadHttpRequestException badRequest)
+        return badRequest.StatusCode;
+
+    return StatusCodes.Status500InternalServerError;
+}
+
 // ---------- Pipeline ----------
 
-app.Use(RequestTimingMiddleware);     // first, so every request is measured
-
+app.Use(RequestTimingMiddleware);     // outermost: measures everything, sees the final status code
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = SelectStatusCode
+});                                   // unhandled exception → problem+json, no internal details
+app.UseStatusCodePages();             // empty error responses (like 404) → problem+json
 app.MapGet("/", () => "Hello World!");
 ProductEndpoints.Map(app);
 app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll());
