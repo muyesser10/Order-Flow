@@ -15,6 +15,7 @@ builder.Services.Configure<StoreOptions>(builder.Configuration.GetSection("Store
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+builder.Services.AddValidation();
 
 var app = builder.Build();
 
