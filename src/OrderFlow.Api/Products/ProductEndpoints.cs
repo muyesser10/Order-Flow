@@ -9,7 +9,8 @@ public static class ProductEndpoints
 
     public static void Map(WebApplication app)
     {
-        var products = app.MapGroup("/products");
+        var products = app.MapGroup("/products")
+            .WithTags("Products");
 
         products.MapGet("/", (IProductCatalog catalog) => catalog.GetAll());
         products.MapGet("/{sku}", GetProductBySku);

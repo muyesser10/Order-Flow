@@ -14,6 +14,7 @@ builder.Services.AddSingleton<ICustomerDirectory, InMemoryCustomerDirectory>();
 builder.Services.Configure<StoreOptions>(builder.Configuration.GetSection("Store"));
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -50,7 +51,11 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     StatusCodeSelector = SelectStatusCode
 });                                   // unhandled exception → problem+json, no internal details
-app.UseStatusCodePages();             // empty error responses (like 404) → problem+json
+app.UseStatusCodePages(); 
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}            // empty error responses (like 404) → problem+json
 app.MapGet("/", () => "Hello World!");
 ProductEndpoints.Map(app);
 app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll());
