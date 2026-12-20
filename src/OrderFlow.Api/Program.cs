@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using OrderFlow.Api.Customers;
+using OrderFlow.Api.Data;
 using OrderFlow.Api.Payment;
 using OrderFlow.Api.Products;
 using OrderFlow.Api.Store;
@@ -16,6 +18,11 @@ builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Pay
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddValidation();
+
+var connectionString = builder.Configuration.GetConnectionString("OrderFlow")
+    ?? throw new InvalidOperationException("Connection string 'OrderFlow' not found.");
+
+builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlite(connectionString));  // C
 
 var app = builder.Build();
 
