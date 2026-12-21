@@ -22,7 +22,7 @@ builder.Services.AddValidation();
 var connectionString = builder.Configuration.GetConnectionString("OrderFlow")
     ?? throw new InvalidOperationException("Connection string 'OrderFlow' not found.");
 
-builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlite(connectionString));  // C
+builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlServer(connectionString));  // C
 
 var app = builder.Build();
 
