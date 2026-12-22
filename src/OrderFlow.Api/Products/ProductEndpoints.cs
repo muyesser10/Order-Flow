@@ -9,7 +9,7 @@ public static class ProductEndpoints
         var products = app.MapGroup("/products")
             .WithTags("Products");
 
-        products.MapGet("/", (IProductCatalog catalog) => catalog.GetAll());
+        products.MapGet("/", (IProductCatalog catalog, decimal? maxPrice) => catalog.GetAll(maxPrice));
         products.MapGet("/{sku}", GetProductBySku);
         products.MapPost("/", CreateProduct)
             .ProducesValidationProblem();

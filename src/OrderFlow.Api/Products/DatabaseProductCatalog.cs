@@ -13,12 +13,19 @@ public class DatabaseProductCatalog : IProductCatalog
         _logger = logger;
     }
 
-    public IReadOnlyList<Product> GetAll()
+    public IReadOnlyList<Product> GetAll(decimal? maxPrice = null)
+{
+    IQueryable<Product> query = _db.Products;                  
+
+    if (maxPrice is not null)                                  
     {
-        var products = _db.Products.ToList();
-        _logger.LogInformation("Returning {Count} products", products.Count);
-        return products;
+        query = query.Where(p => p.Price <= maxPrice);         
     }
+
+    var products = query.ToList();                             
+    _logger.LogInformation("Returning {Count} products", products.Count);   
+    return products;                                           
+}
 
     public Product? FindBySku(string sku)
     {
