@@ -11,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------- Services ----------
 
-builder.Services.AddSingleton<IProductCatalog, InMemoryProductCatalog>();
+builder.Services.AddScoped<IProductCatalog, DatabaseProductCatalog>();
 builder.Services.AddSingleton<ICustomerDirectory, InMemoryCustomerDirectory>();
 builder.Services.Configure<StoreOptions>(builder.Configuration.GetSection("Store"));
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
