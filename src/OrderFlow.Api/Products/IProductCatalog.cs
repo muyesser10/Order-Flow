@@ -2,9 +2,9 @@ namespace OrderFlow.Api.Products;
 
 public interface IProductCatalog
 {
-    IReadOnlyList<Product> GetAll(decimal? maxPrice = null);
+    Task<IReadOnlyList<Product>> GetAllAsync(decimal? maxPrice = null);
 
-    Product? FindBySku(string sku);
+    Task<Product?> FindBySkuAsync(string sku);
 
-    Product Add(string name, decimal price);
+    Task<Product> AddAsync(string name, decimal price);
 }

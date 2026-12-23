@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using OrderFlow.Api.Data;
 
 namespace OrderFlow.Api.Products;
@@ -13,33 +14,33 @@ public class DatabaseProductCatalog : IProductCatalog
         _logger = logger;
     }
 
-    public IReadOnlyList<Product> GetAll(decimal? maxPrice = null)
-{
-    IQueryable<Product> query = _db.Products;                  
-
-    if (maxPrice is not null)                                  
+    public async Task<IReadOnlyList<Product>> GetAllAsync(decimal? maxPrice = null)
     {
-        query = query.Where(p => p.Price <= maxPrice);         
+        IQueryable<Product> query = _db.Products;
+
+        if (maxPrice is not null)
+        {
+            query = query.Where(p => p.Price <= maxPrice);
+        }
+
+        var products = await query.ToListAsync();
+        _logger.LogInformation("Returning {Count} products", products.Count);
+        return products;
     }
 
-    var products = query.ToList();                             
-    _logger.LogInformation("Returning {Count} products", products.Count);   
-    return products;                                           
-}
-
-    public Product? FindBySku(string sku)
+    public async Task<Product?> FindBySkuAsync(string sku)
     {
-        return _db.Products.FirstOrDefault(p => p.Sku == sku);
+        return await _db.Products.FirstOrDefaultAsync(p => p.Sku == sku);
     }
 
-    public Product Add(string name, decimal price)
+    public async Task<Product> AddAsync(string name, decimal price)
     {
-        var lastId = _db.Products.Any() ? _db.Products.Max(p => p.Id) : 0;
+        var lastId = await _db.Products.AnyAsync() ? await _db.Products.MaxAsync(p => p.Id) : 0;
         var nextNumber = lastId + 1;
         var sku = $"PRD-{nextNumber:D4}";
         var product = new Product(sku, name, price);
         _db.Products.Add(product);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return product;
     }
 }

@@ -9,15 +9,15 @@ public static class ProductEndpoints
         var products = app.MapGroup("/products")
             .WithTags("Products");
 
-        products.MapGet("/", (IProductCatalog catalog, decimal? maxPrice) => catalog.GetAll(maxPrice));
+        products.MapGet("/", async (IProductCatalog catalog, decimal? maxPrice) => await catalog.GetAllAsync(maxPrice));
         products.MapGet("/{sku}", GetProductBySku);
         products.MapPost("/", CreateProduct)
             .ProducesValidationProblem();
     }
 
-    private static Results<Ok<Product>, NotFound> GetProductBySku(string sku, IProductCatalog catalog)
+    private static async Task<Results<Ok<Product>, NotFound>> GetProductBySku(string sku, IProductCatalog catalog)
     {
-        var product = catalog.FindBySku(sku);
+        var product = await catalog.FindBySkuAsync(sku);
 
         if (product is null)
             return TypedResults.NotFound();
@@ -26,9 +26,9 @@ public static class ProductEndpoints
     }
 
     // Validation rules live on CreateProductRequest; invalid requests never reach this method.
-    private static Created<Product> CreateProduct(CreateProductRequest request, IProductCatalog catalog)
+    private static async Task<Created<Product>> CreateProduct(CreateProductRequest request, IProductCatalog catalog)
     {
-        var product = catalog.Add(request.Name, request.Price);
+        var product = await catalog.AddAsync(request.Name, request.Price);
         return TypedResults.Created($"/products/{product.Sku}", product);
     }
 }
