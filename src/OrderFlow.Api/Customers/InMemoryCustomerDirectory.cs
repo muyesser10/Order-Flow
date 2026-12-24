@@ -3,11 +3,11 @@ namespace OrderFlow.Api.Customers;
 public class InMemoryCustomerDirectory : ICustomerDirectory
 {
     private readonly List<Customer> _customers = new List<Customer>
-    {
-        new Customer("CUS-001", "Alice Example", "alice@example.com"),
-        new Customer("CUS-002", "Bob Sample", "bob@example.com"),
-        new Customer("CUS-003", "Carol Demo", "carol@example.com")
-    };
+{
+    new Customer("Alice Example", "alice@example.com"),
+    new Customer("Bob Sample", "bob@example.com"),
+    new Customer("Carol Demo", "carol@example.com")
+};
 
     private readonly ILogger<InMemoryCustomerDirectory> _logger;
 
