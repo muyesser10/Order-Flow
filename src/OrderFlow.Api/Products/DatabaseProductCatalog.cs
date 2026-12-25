@@ -16,7 +16,7 @@ public class DatabaseProductCatalog : IProductCatalog
 
     public async Task<IReadOnlyList<Product>> GetAllAsync(decimal? maxPrice = null)
     {
-        IQueryable<Product> query = _db.Products;
+        IQueryable<Product> query = _db.Products.AsNoTracking();
 
         if (maxPrice is not null)
         {
@@ -30,7 +30,7 @@ public class DatabaseProductCatalog : IProductCatalog
 
     public async Task<Product?> FindBySkuAsync(string sku)
     {
-        return await _db.Products.FirstOrDefaultAsync(p => p.Sku == sku);
+        return await _db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Sku == sku);
     }
 
     public async Task<Product> AddAsync(string name, decimal price)
