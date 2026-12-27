@@ -7,4 +7,6 @@ public interface IProductCatalog
     Task<Product?> FindBySkuAsync(string sku);
 
     Task<Product> AddAsync(string name, decimal price);
+
+    Task<bool> DeactivateAsync(string sku);
 }

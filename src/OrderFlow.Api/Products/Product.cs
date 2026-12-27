@@ -11,4 +11,5 @@ public record Product(
 
 {
     public int Id { get; init; } 
+    public bool IsActive { get; set; } = true;
 }

@@ -11,6 +11,7 @@ public static class ProductEndpoints
 
         products.MapGet("/", async (IProductCatalog catalog, decimal? maxPrice) => await catalog.GetAllAsync(maxPrice));
         products.MapGet("/{sku}", GetProductBySku);
+        products.MapDelete("/{sku}", DeactivateProduct);
         products.MapPost("/", CreateProduct)
             .ProducesValidationProblem();
     }
@@ -23,6 +24,17 @@ public static class ProductEndpoints
             return TypedResults.NotFound();
 
         return TypedResults.Ok(product);
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeactivateProduct(string sku, IProductCatalog catalog)
+    {
+        var deactivated = await catalog.DeactivateAsync(sku);            
+        if (!deactivated)                                                 
+        {
+            return TypedResults.NotFound();                               
+        }
+
+        return TypedResults.NoContent();                                  
     }
 
     // Validation rules live on CreateProductRequest; invalid requests never reach this method.
