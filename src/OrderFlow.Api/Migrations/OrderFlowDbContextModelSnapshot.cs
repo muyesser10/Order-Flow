@@ -134,7 +134,7 @@ namespace OrderFlow.Api.Migrations
                     b.HasOne("OrderFlow.Api.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Customer");
@@ -151,7 +151,7 @@ namespace OrderFlow.Api.Migrations
                     b.HasOne("OrderFlow.Api.Products.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Product");
