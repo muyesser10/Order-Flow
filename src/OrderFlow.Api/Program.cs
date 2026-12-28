@@ -56,6 +56,10 @@ static int SelectStatusCode(Exception exception)
         && exception.InnerException is SqlException sql
         && (sql.Number == 2601 || sql.Number == 2627))
         return StatusCodes.Status409Conflict;
+    // The database cannot be reached: severity 20 or higher means the connection itself failed.
+    if (exception is SqlException connectionError
+        && connectionError.Class >= 20)
+        return StatusCodes.Status503ServiceUnavailable;
 
     // Anything we do not recognize is our fault.
     return StatusCodes.Status500InternalServerError;
