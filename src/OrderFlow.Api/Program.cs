@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using OrderFlow.Api.Customers;
@@ -43,12 +44,20 @@ async Task RequestTimingMiddleware(HttpContext context, RequestDelegate next)
         stopwatch.ElapsedMilliseconds);
 }
 
-// Client mistakes (bad request body) keep their 4xx code; everything else is our fault: 500.
+// Maps an unhandled exception to the status code the client should see.
 static int SelectStatusCode(Exception exception)
 {
+    // Bad request body: the exception already carries its own 4xx code.
     if (exception is BadHttpRequestException badRequest)
         return badRequest.StatusCode;
 
+    // The same value already exists: unique index (2601) or unique constraint (2627).
+    if (exception is DbUpdateException
+        && exception.InnerException is SqlException sql
+        && (sql.Number == 2601 || sql.Number == 2627))
+        return StatusCodes.Status409Conflict;
+
+    // Anything we do not recognize is our fault.
     return StatusCodes.Status500InternalServerError;
 }
 
