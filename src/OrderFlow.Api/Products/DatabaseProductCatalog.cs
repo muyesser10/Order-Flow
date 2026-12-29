@@ -46,14 +46,15 @@ public class DatabaseProductCatalog : IProductCatalog
 
     public async Task<bool> DeactivateAsync(string sku)
     {
-        var product = await _db.Products.FirstOrDefaultAsync(p => p.Sku == sku && p.IsActive);  // 1. tracking ile oku (AsNoTracking YOK)
-        if (product is null)                                                                    // 2. bulunamadı
+        // Tracked on purpose (no AsNoTracking): the change below must be saved.
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.Sku == sku && p.IsActive);
+        if (product is null)
         {
-            return false;                                                                       //    endpoint 404'e çevirecek
+            return false;
         }
 
-        product.IsActive = false;                                                               // 3. Modified olur
-        await _db.SaveChangesAsync();                                                           // 4. UPDATE ... SET IsActive = 0
-        return true;                                                                            // 5. başarılı
+        product.IsActive = false;
+        await _db.SaveChangesAsync();
+        return true;
     }
 }

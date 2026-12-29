@@ -23,7 +23,7 @@ builder.Services.AddValidation();
 var connectionString = builder.Configuration.GetConnectionString("OrderFlow")
     ?? throw new InvalidOperationException("Connection string 'OrderFlow' not found.");
 
-builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlServer(connectionString));  // C
+builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlServer(connectionString)); 
 
 var app = builder.Build();
 
@@ -72,11 +72,13 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     StatusCodeSelector = SelectStatusCode
 });                                   // unhandled exception → problem+json, no internal details
-app.UseStatusCodePages(); 
+app.UseStatusCodePages();             // empty error responses (like 404) → problem+json
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-}            // empty error responses (like 404) → problem+json
+}
+
 app.MapGet("/", () => "Hello World!");
 ProductEndpoints.Map(app);
 app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll());
