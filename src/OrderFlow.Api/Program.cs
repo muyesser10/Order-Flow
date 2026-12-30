@@ -25,6 +25,10 @@ var connectionString = builder.Configuration.GetConnectionString("OrderFlow")
 
 builder.Services.AddDbContext<OrderFlowDbContext>(options => options.UseSqlServer(connectionString)); 
 
+builder.Services.AddAuthentication()   
+    .AddJwtBearer();                   
+builder.Services.AddAuthorization();   
+
 var app = builder.Build();
 
 // ---------- Middleware ----------
@@ -74,6 +78,10 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 });                                   // unhandled exception → problem+json, no internal details
 app.UseStatusCodePages();             // empty error responses (like 404) → problem+json
 
+// Order matters: authentication sets the user, authorization reads it.
+app.UseAuthentication();   
+app.UseAuthorization();    
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -81,11 +89,11 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () => "Hello World!");
 ProductEndpoints.Map(app);
-app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll());
+app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll()).RequireAuthorization();
 app.MapGet("/store", (IOptions<StoreOptions> options) => options.Value);
 
 // Reports only whether the key is set; never returns the key itself.
 app.MapGet("/payment/status", (IOptions<PaymentOptions> options) =>
-    new PaymentStatus(!string.IsNullOrEmpty(options.Value.ApiKey)));
+    new PaymentStatus(!string.IsNullOrEmpty(options.Value.ApiKey))).RequireAuthorization();
 
 app.Run();

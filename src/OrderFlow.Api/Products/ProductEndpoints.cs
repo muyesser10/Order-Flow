@@ -11,9 +11,9 @@ public static class ProductEndpoints
 
         products.MapGet("/", async (IProductCatalog catalog, decimal? maxPrice) => await catalog.GetAllAsync(maxPrice));
         products.MapGet("/{sku}", GetProductBySku);
-        products.MapDelete("/{sku}", DeactivateProduct);
+        products.MapDelete("/{sku}", DeactivateProduct).RequireAuthorization();  
         products.MapPost("/", CreateProduct)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem().RequireAuthorization();
     }
 
     private static async Task<Results<Ok<Product>, NotFound>> GetProductBySku(string sku, IProductCatalog catalog)
