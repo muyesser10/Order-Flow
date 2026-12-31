@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -7,6 +8,9 @@ using OrderFlow.Api.Data;
 using OrderFlow.Api.Payment;
 using OrderFlow.Api.Products;
 using OrderFlow.Api.Store;
+using OrderFlow.Api.Users;
+
+using StoreOptions = OrderFlow.Api.Store.StoreOptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IProductCatalog, DatabaseProductCatalog>();
 builder.Services.AddSingleton<ICustomerDirectory, InMemoryCustomerDirectory>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.Configure<StoreOptions>(builder.Configuration.GetSection("Store"));
 builder.Services.Configure<PaymentOptions>(builder.Configuration.GetSection("Payment"));
 builder.Services.AddProblemDetails();
@@ -89,6 +94,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () => "Hello World!");
 ProductEndpoints.Map(app);
+AuthEndpoints.Map(app);
 app.MapGet("/customers", (ICustomerDirectory directory) => directory.GetAll()).RequireAuthorization();
 app.MapGet("/store", (IOptions<StoreOptions> options) => options.Value);
 
